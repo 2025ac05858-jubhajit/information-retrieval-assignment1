@@ -1,0 +1,87 @@
+Boolean model of information retrieval
+
+Source: https://en.wikipedia.org/wiki/Boolean_model_of_information_retrieval
+License: CC BY-SA 4.0. Text by Wikipedia contributors.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The (standard) Boolean model of information retrieval (BIR) is a classical information retrieval (IR) model where documents are retrieved based on whether they satisfy the conditions of a query that uses Boolean logic. As the first and most-adopted information retrieval model, it treats each document as a set of words, or terms. A user's query uses logical operators like AND, OR, and NOT to create a rule for retrieval. The system then returns all documents that match the rule.
+
+
+== Definitions ==
+In the Boolean model, documents and queries are represented using concepts from set theory. A document is seen as a simple collection (a set) of terms, and a query is a formal statement (a Boolean expression) that specifies which terms must or must not be present in a retrieved document.
+
+An index term (or term) is a keyword that characterizes the content of a document. Terms are the fundamental units of the model. Common, low-information words (called stop words) like "a", "the", and "is" are typically excluded from being used as index terms.
+A document is represented as a set of index terms. This is a bag-of-words model, meaning the order and frequency of terms in the original document are ignored. For example, a document about Bayes' theorem might be represented simply as the set {Bayes' theorem, probability, decision-making}.
+A query is a formal expression of the user's information need, written using index terms and Boolean operators (AND, OR, NOT). The model retrieves every document that is considered a "match" for this logical expression.
+
+
+=== Formal representation ===
+The model can be defined formally as follows:
+
+Let T={t1,t2,…,tk} be a set of all index terms.
+A document Dj is any subset of T.
+A query Q is a Boolean expression, typically in conjunctive normal form:Q=(ta∨tb)∧(¬tc∨td)∧…where ta,tb,⋯∈T.
+Retrieval is the process of identifying the set of all documents {Dj} that satisfy the query Q. For example, for the simple query Q=ta∧tb, the system would retrieve all documents whose set of terms contains both ta and tb.
+
+
+== Example ==
+Let the set of original (real) documents be, for example
+
+D={D1, D2, D3}
+where
+D1 = "Bayes' principle: The principle that, in estimating a parameter, one should initially assume that each possible value has equal probability (a uniform prior  distribution)."
+D2 = "Bayesian decision theory: A mathematical theory of decision-making which presumes utility and probability functions, and according to which the act to be chosen is the Bayes act, i.e. the one with highest subjective expected utility. If one had unlimited time and calculating power with which to make every decision, this procedure would be the best way to make any decision."
+D3 = "Bayesian epistemology: A philosophical theory which holds that the epistemic status of a proposition (i.e. how well proven or well established it is) is best measured by a probability and that the proper way to revise this probability is given by Bayesian conditionalisation or similar procedures. A Bayesian epistemologist would use probability to define, and explore the relationship between, concepts such as epistemic status, support or explanatory power."
+Let the set T of terms be:T={t1=Bayes' principle,t2=probability,t3=decision-making,t4=Bayesian epistemology}Then, the set D of documents is as follows:D={D1, D2, D3}where D1={probability, Bayes' principle}D2={probability, decision-making}D3={probability, Bayesian epistemology}Let the query Q be ("probability" AND "decision-making"):Q=probability∧decision-makingThen to retrieve the relevant documents:
+
+Firstly, the following sets S1 and S2 of documents Di  are obtained (retrieved):S1={D1, D2, D3}S2={D2}Where S1 corresponds to the documents which contain the term "probability" and S2 contain the term "decision-making".
+Finally, the following documents Di are retrieved in response to Q: Q:{D1, D2, D3} ∩ {D2} = {D2}Where the query looks for documents that are contained in both sets S using the intersection operator.
+This means that the original document D2 is the answer to Q.
+If there is more than one document with the same representation (the same subset of index terms tn), every such document is retrieved. Such documents are indistinguishable in the BIR (in other words, equivalent).
+
+
+== Advantages ==
+Clean formalism
+Easy to implement
+Intuitive concept
+If the resulting document set is either too small or too big, it is directly clear which operators will produce respectively a bigger or smaller set.
+It gives (expert) users a sense of control over the system. It is immediately clear why a document has been retrieved given a query.
+
+
+== Disadvantages ==
+Exact matching may retrieve too few or too many documents
+Hard to translate a query into a Boolean expression
+Ineffective for Search-Resistant Concepts
+All terms are equally weighted
+More like data retrieval than information retrieval
+Retrieval based on binary decision criteria with no notion of partial matching
+No ranking of the documents is provided (absence of a grading scale)
+Information need has to be translated into a Boolean expression, which most users find awkward
+The Boolean queries formulated by the users are most often too simplistic
+The model frequently returns either too few or too many documents in response to a user query
+
+
+== Data structures and algorithms ==
+From a pure formal mathematical point of view, the BIR is straightforward. From a practical point of view, however, several further problems should be solved that relate to algorithms and data structures, such as, for example, the choice of terms (manual or automatic selection or both), stemming, hash tables, inverted file structure, and so on.
+
+
+=== Hash sets ===
+
+Another possibility is to use hash sets. Each document is represented by a hash table which contains every single term of that document. Since hash table size increases and decreases in real time with the addition and removal of terms, each document will occupy much less space in memory. However, it will have a slowdown in performance because the operations are more complex than with bit vectors. On the worst-case performance can degrade from O(n) to O(n2). On the average case, the performance slowdown will not be that much worse than bit vectors and the space usage is much more efficient.
+
+
+=== Signature file ===
+Each document can be summarized by Bloom filter representing the set of words in that document, stored in a fixed-length bitstring, called a signature. The signature file contains one such superimposed code bitstring for every document in the collection. Each query can also be summarized by a Bloom filter representing the set of words in the query, stored in a bitstring of the same fixed length. The query bitstring is tested against each signature.
+The signature file approached is used in BitFunnel.
+
+
+=== Inverted file ===
+
+An inverted index file contains two parts:
+a vocabulary containing all the terms used in the collection,
+and for each distinct term an inverted index that lists every document that mentions that term.
+
+
+== References ==
+
+Lashkari, A.H.; Mahdavi, F.; Ghomi, V. (2009), "A Boolean Model in Information Retrieval for Search Engines", 2009 International Conference on Information Management and Engineering, pp. 385–389, doi:10.1109/ICIME.2009.101, ISBN 978-0-7695-3595-1, S2CID 18147603

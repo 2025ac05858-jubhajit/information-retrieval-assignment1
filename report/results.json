@@ -1,0 +1,692 @@
+{
+  "stem": {
+    "rows": [
+      {
+        "query": "retrieve",
+        "relevant_docs": 42,
+        "stem_precision": 1.0,
+        "stem_recall": 1.0,
+        "stem_f1": 1.0,
+        "lemma_precision": 1.0,
+        "lemma_recall": 0.619,
+        "lemma_f1": 0.765,
+        "stem_forms": 1,
+        "lemma_forms": 2,
+        "variants": 5
+      },
+      {
+        "query": "index",
+        "relevant_docs": 36,
+        "stem_precision": 1.0,
+        "stem_recall": 1.0,
+        "stem_f1": 1.0,
+        "lemma_precision": 1.0,
+        "lemma_recall": 1.0,
+        "lemma_f1": 1.0,
+        "stem_forms": 2,
+        "lemma_forms": 2,
+        "variants": 6
+      },
+      {
+        "query": "stem",
+        "relevant_docs": 17,
+        "stem_precision": 1.0,
+        "stem_recall": 0.941,
+        "stem_f1": 0.97,
+        "lemma_precision": 1.0,
+        "lemma_recall": 0.941,
+        "lemma_f1": 0.97,
+        "stem_forms": 2,
+        "lemma_forms": 2,
+        "variants": 6
+      },
+      {
+        "query": "correct",
+        "relevant_docs": 19,
+        "stem_precision": 0.905,
+        "stem_recall": 1.0,
+        "stem_f1": 0.95,
+        "lemma_precision": 1.0,
+        "lemma_recall": 0.842,
+        "lemma_f1": 0.914,
+        "stem_forms": 1,
+        "lemma_forms": 2,
+        "variants": 5
+      },
+      {
+        "query": "expand",
+        "relevant_docs": 18,
+        "stem_precision": 0.933,
+        "stem_recall": 0.778,
+        "stem_f1": 0.848,
+        "lemma_precision": 0.933,
+        "lemma_recall": 0.778,
+        "lemma_f1": 0.848,
+        "stem_forms": 2,
+        "lemma_forms": 2,
+        "variants": 5
+      },
+      {
+        "query": "search",
+        "relevant_docs": 40,
+        "stem_precision": 1.0,
+        "stem_recall": 1.0,
+        "stem_f1": 1.0,
+        "lemma_precision": 1.0,
+        "lemma_recall": 1.0,
+        "lemma_f1": 1.0,
+        "stem_forms": 2,
+        "lemma_forms": 2,
+        "variants": 5
+      },
+      {
+        "query": "compute",
+        "relevant_docs": 35,
+        "stem_precision": 0.795,
+        "stem_recall": 1.0,
+        "stem_f1": 0.886,
+        "lemma_precision": 1.0,
+        "lemma_recall": 0.714,
+        "lemma_f1": 0.833,
+        "stem_forms": 1,
+        "lemma_forms": 3,
+        "variants": 5
+      },
+      {
+        "query": "classify",
+        "relevant_docs": 17,
+        "stem_precision": 0.818,
+        "stem_recall": 0.529,
+        "stem_f1": 0.643,
+        "lemma_precision": 1.0,
+        "lemma_recall": 0.412,
+        "lemma_f1": 0.583,
+        "stem_forms": 2,
+        "lemma_forms": 2,
+        "variants": 4
+      }
+    ],
+    "stem_precision": 0.931,
+    "stem_recall": 0.906,
+    "stem_f1": 0.912,
+    "lemma_precision": 0.992,
+    "lemma_recall": 0.788,
+    "lemma_f1": 0.864,
+    "choice": "stemming",
+    "reason": "Stemming is more suitable for this collection because its mean F1 is 0.912, against 0.864 for the other method. Stemming mean precision 0.931, recall 0.906. Lemmatization mean precision 0.992, recall 0.788. A document counts as relevant when it contains any listed inflection of the query (retrieval, retrieving, retrieved, and so on). Porter stemming folds those inflections into one index term, so recall rises. WordNet lemmatization often leaves the noun retrieval different from the verb retrieve, so precision stays higher and some relevant documents are missed. Stemming is also rougher on this vocabulary: indices becomes indic, while lemmatization maps indices to index.",
+    "words": [
+      {
+        "word": "retrieval",
+        "porter_stem": "retriev",
+        "wordnet_lemma": "retrieval"
+      },
+      {
+        "word": "retrieving",
+        "porter_stem": "retriev",
+        "wordnet_lemma": "retrieve"
+      },
+      {
+        "word": "retrieved",
+        "porter_stem": "retriev",
+        "wordnet_lemma": "retrieve"
+      },
+      {
+        "word": "indexing",
+        "porter_stem": "index",
+        "wordnet_lemma": "index"
+      },
+      {
+        "word": "indexes",
+        "porter_stem": "index",
+        "wordnet_lemma": "index"
+      },
+      {
+        "word": "indices",
+        "porter_stem": "indic",
+        "wordnet_lemma": "index"
+      },
+      {
+        "word": "stemming",
+        "porter_stem": "stem",
+        "wordnet_lemma": "stem"
+      },
+      {
+        "word": "stemmer",
+        "porter_stem": "stemmer",
+        "wordnet_lemma": "stemmer"
+      },
+      {
+        "word": "correction",
+        "porter_stem": "correct",
+        "wordnet_lemma": "correction"
+      },
+      {
+        "word": "correcting",
+        "porter_stem": "correct",
+        "wordnet_lemma": "correct"
+      },
+      {
+        "word": "computing",
+        "porter_stem": "comput",
+        "wordnet_lemma": "compute"
+      },
+      {
+        "word": "computational",
+        "porter_stem": "comput",
+        "wordnet_lemma": "computational"
+      },
+      {
+        "word": "searching",
+        "porter_stem": "search",
+        "wordnet_lemma": "search"
+      },
+      {
+        "word": "searches",
+        "porter_stem": "search",
+        "wordnet_lemma": "search"
+      },
+      {
+        "word": "classification",
+        "porter_stem": "classif",
+        "wordnet_lemma": "classification"
+      },
+      {
+        "word": "classified",
+        "porter_stem": "classifi",
+        "wordnet_lemma": "classify"
+      }
+    ]
+  },
+  "prep": {
+    "rows": [
+      {
+        "preprocessing": "Lowercase only",
+        "vocabulary": 13058,
+        "tokens": 122226,
+        "mean_f1": 0.625
+      },
+      {
+        "preprocessing": "Lowercase and hyphen split",
+        "vocabulary": 12220,
+        "tokens": 124488,
+        "mean_f1": 0.625
+      },
+      {
+        "preprocessing": "Plus stop-word removal",
+        "vocabulary": 12108,
+        "tokens": 83896,
+        "mean_f1": 0.625
+      },
+      {
+        "preprocessing": "Plus Porter stemming",
+        "vocabulary": 9068,
+        "tokens": 83896,
+        "mean_f1": 0.912
+      },
+      {
+        "preprocessing": "Plus WordNet lemmatization",
+        "vocabulary": 10017,
+        "tokens": 83896,
+        "mean_f1": 0.864
+      }
+    ],
+    "best": "Plus Porter stemming",
+    "reason": "The strongest setting on this query set is Plus Porter stemming with mean F1 0.912. Lowercasing alone leaves 13058 vocabulary terms and 122226 tokens. Splitting hyphens reduces the vocabulary to 12220. Stop-word removal then cuts the token stream from 124488 to 83896 and leaves mean F1 unchanged at 0.625, because these queries are content words. Porter stemming raises mean F1 from 0.625 to 0.912 and shrinks the vocabulary to 9068. Lemmatization reaches mean F1 0.864. The gain in retrieval quality comes from stemming, not from deleting stop words.",
+    "hyphen": {
+      "token": "full-text",
+      "document": "full_text_search.docx",
+      "documents": 6,
+      "keep": "full-text",
+      "split": "full text",
+      "join": "fulltext"
+    }
+  },
+  "phrases": [
+    {
+      "document": "information_retrieval.csv",
+      "doc_id": "csv/information_retrieval.csv",
+      "phrase": "special case studies",
+      "first_pair_positions": [
+        1850
+      ],
+      "second_pair_positions": [
+        727
+      ],
+      "biword_docs": 1,
+      "positional_docs": 0
+    },
+    {
+      "document": "natural_language_processing.csv",
+      "doc_id": "csv/natural_language_processing.csv",
+      "phrase": "analyzing table answer",
+      "first_pair_positions": [
+        735
+      ],
+      "second_pair_positions": [
+        925
+      ],
+      "biword_docs": 1,
+      "positional_docs": 0
+    },
+    {
+      "document": "bag_of_words_model.docx",
+      "doc_id": "docx/bag_of_words_model.docx",
+      "phrase": "system hashing simplifies",
+      "first_pair_positions": [
+        515
+      ],
+      "second_pair_positions": [
+        554
+      ],
+      "biword_docs": 1,
+      "positional_docs": 0
+    },
+    {
+      "document": "cosine_similarity.docx",
+      "doc_id": "docx/cosine_similarity.docx",
+      "phrase": "positive angular similarity",
+      "first_pair_positions": [
+        760
+      ],
+      "second_pair_positions": [
+        722,
+        746,
+        769
+      ],
+      "biword_docs": 1,
+      "positional_docs": 0
+    },
+    {
+      "document": "full_text_search.docx",
+      "doc_id": "docx/full_text_search.docx",
+      "phrase": "actually returned giving",
+      "first_pair_positions": [
+        459
+      ],
+      "second_pair_positions": [
+        484
+      ],
+      "biword_docs": 1,
+      "positional_docs": 0
+    }
+  ],
+  "tolerant": {
+    "spelling_rows": [
+      {
+        "misspelling": "retrievel",
+        "expected": "retrieval",
+        "edit_distance_top": "retrieval",
+        "edit_distance": 1,
+        "correct_by_edit_distance": true,
+        "soundex": "R361",
+        "soundex_contains_expected": true,
+        "soundex_sample": "retrieval, retrievals, retrieve, retrieved, retriever, retrievers"
+      },
+      {
+        "misspelling": "informaton",
+        "expected": "information",
+        "edit_distance_top": "information",
+        "edit_distance": 1,
+        "correct_by_edit_distance": true,
+        "soundex": "I516",
+        "soundex_contains_expected": true,
+        "soundex_sample": "information, impair, impaired, imperfect, impor, importance"
+      },
+      {
+        "misspelling": "steming",
+        "expected": "stemming",
+        "edit_distance_top": "stemming",
+        "edit_distance": 1,
+        "correct_by_edit_distance": true,
+        "soundex": "S355",
+        "soundex_contains_expected": true,
+        "soundex_sample": "stemming"
+      },
+      {
+        "misspelling": "indx",
+        "expected": "index",
+        "edit_distance_top": "index",
+        "edit_distance": 1,
+        "correct_by_edit_distance": true,
+        "soundex": "I532",
+        "soundex_contains_expected": true,
+        "soundex_sample": "index, indexed, indexer, indexers, indexes, indexing"
+      },
+      {
+        "misspelling": "qurey",
+        "expected": "query",
+        "edit_distance_top": "query",
+        "edit_distance": 2,
+        "correct_by_edit_distance": true,
+        "soundex": "Q600",
+        "soundex_contains_expected": true,
+        "soundex_sample": "qry, quer, queri, query, quora"
+      },
+      {
+        "misspelling": "precison",
+        "expected": "precision",
+        "edit_distance_top": "precision",
+        "edit_distance": 1,
+        "correct_by_edit_distance": true,
+        "soundex": "P622",
+        "soundex_contains_expected": true,
+        "soundex_sample": "precision, parses, phrases, phrecsys, praxis, preciously"
+      }
+    ],
+    "successes": 6,
+    "tests": 6,
+    "wildcards": [
+      {
+        "pattern": "stem*",
+        "grams": [
+          "$s",
+          "st",
+          "te",
+          "em"
+        ],
+        "candidates": 15,
+        "matches": [
+          "stem",
+          "stemmed",
+          "stemmer",
+          "stemmers",
+          "stemming",
+          "stems"
+        ],
+        "match_count": 6
+      },
+      {
+        "pattern": "*gram",
+        "grams": [
+          "gr",
+          "ra",
+          "am",
+          "m$"
+        ],
+        "candidates": 11,
+        "matches": [
+          "bigram",
+          "diagram",
+          "digram",
+          "gram",
+          "histogram",
+          "ngram",
+          "program",
+          "togram",
+          "trigram",
+          "unigram"
+        ],
+        "match_count": 10
+      },
+      {
+        "pattern": "re*val",
+        "grams": [
+          "$r",
+          "re",
+          "va",
+          "al",
+          "l$"
+        ],
+        "candidates": 3,
+        "matches": [
+          "removal",
+          "retieval",
+          "retrieval"
+        ],
+        "match_count": 3
+      },
+      {
+        "pattern": "index*",
+        "grams": [
+          "$i",
+          "in",
+          "nd",
+          "de",
+          "ex"
+        ],
+        "candidates": 6,
+        "matches": [
+          "index",
+          "indexed",
+          "indexer",
+          "indexers",
+          "indexes",
+          "indexing"
+        ],
+        "match_count": 6
+      }
+    ],
+    "phonetic_demo": {
+      "word": "retrievel",
+      "code": "R361",
+      "matches": [
+        "retrieval",
+        "retrievals",
+        "retrieve",
+        "retrieved",
+        "retriever",
+        "retrievers",
+        "retrieves",
+        "retrieving"
+      ],
+      "match_count": 8
+    },
+    "retrieval_soundex": "R361",
+    "vocabulary": 12108
+  },
+  "trees": {
+    "rows": [
+      {
+        "query": "00",
+        "found": "yes",
+        "postings": 4,
+        "bst_search_us": 1.52,
+        "btree_search_us": 1.55,
+        "bst_retrieval_us": 2.57,
+        "btree_retrieval_us": 2.51,
+        "bst_comparisons": 13,
+        "btree_comparisons": 5
+      },
+      {
+        "query": "3115",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.48,
+        "btree_search_us": 3.57,
+        "bst_retrieval_us": 2.12,
+        "btree_retrieval_us": 4.25,
+        "bst_comparisons": 13,
+        "btree_comparisons": 19
+      },
+      {
+        "query": "anglia",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.59,
+        "btree_search_us": 3.68,
+        "bst_retrieval_us": 2.22,
+        "btree_retrieval_us": 4.33,
+        "bst_comparisons": 14,
+        "btree_comparisons": 20
+      },
+      {
+        "query": "child",
+        "found": "yes",
+        "postings": 3,
+        "bst_search_us": 1.57,
+        "btree_search_us": 3.79,
+        "bst_retrieval_us": 2.34,
+        "btree_retrieval_us": 4.73,
+        "bst_comparisons": 13,
+        "btree_comparisons": 21
+      },
+      {
+        "query": "deter",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.49,
+        "btree_search_us": 3.81,
+        "bst_retrieval_us": 3.18,
+        "btree_retrieval_us": 4.64,
+        "bst_comparisons": 13,
+        "btree_comparisons": 21
+      },
+      {
+        "query": "figuration",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.56,
+        "btree_search_us": 4.11,
+        "bst_retrieval_us": 2.19,
+        "btree_retrieval_us": 5.2,
+        "bst_comparisons": 14,
+        "btree_comparisons": 23
+      },
+      {
+        "query": "incorporated",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.54,
+        "btree_search_us": 4.34,
+        "bst_retrieval_us": 2.26,
+        "btree_retrieval_us": 5.03,
+        "bst_comparisons": 13,
+        "btree_comparisons": 24
+      },
+      {
+        "query": "loses",
+        "found": "yes",
+        "postings": 3,
+        "bst_search_us": 1.48,
+        "btree_search_us": 3.15,
+        "bst_retrieval_us": 2.34,
+        "btree_retrieval_us": 4.06,
+        "bst_comparisons": 13,
+        "btree_comparisons": 17
+      },
+      {
+        "query": "oliner",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.87,
+        "btree_search_us": 3.57,
+        "bst_retrieval_us": 2.32,
+        "btree_retrieval_us": 4.72,
+        "bst_comparisons": 14,
+        "btree_comparisons": 19
+      },
+      {
+        "query": "radford",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.5,
+        "btree_search_us": 4.54,
+        "bst_retrieval_us": 2.12,
+        "btree_retrieval_us": 5.12,
+        "bst_comparisons": 13,
+        "btree_comparisons": 26
+      },
+      {
+        "query": "sibling",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.28,
+        "btree_search_us": 4.77,
+        "bst_retrieval_us": 1.91,
+        "btree_retrieval_us": 5.8,
+        "bst_comparisons": 11,
+        "btree_comparisons": 28
+      },
+      {
+        "query": "topologies",
+        "found": "yes",
+        "postings": 1,
+        "bst_search_us": 1.51,
+        "btree_search_us": 4.83,
+        "bst_retrieval_us": 2.42,
+        "btree_retrieval_us": 6.02,
+        "bst_comparisons": 13,
+        "btree_comparisons": 29
+      },
+      {
+        "query": "zzzznoterm",
+        "found": "no",
+        "postings": 0,
+        "bst_search_us": 1.99,
+        "btree_search_us": 8.88,
+        "bst_retrieval_us": 1.71,
+        "btree_retrieval_us": 8.66,
+        "bst_comparisons": 14,
+        "btree_comparisons": 47
+      },
+      {
+        "query": "qqqxxy",
+        "found": "no",
+        "postings": 0,
+        "bst_search_us": 1.57,
+        "btree_search_us": 6.22,
+        "bst_retrieval_us": 1.88,
+        "btree_retrieval_us": 6.22,
+        "bst_comparisons": 13,
+        "btree_comparisons": 29
+      },
+      {
+        "query": "retrievel",
+        "found": "no",
+        "postings": 0,
+        "bst_search_us": 1.81,
+        "btree_search_us": 3.92,
+        "bst_retrieval_us": 1.64,
+        "btree_retrieval_us": 4.08,
+        "bst_comparisons": 13,
+        "btree_comparisons": 22
+      },
+      {
+        "query": "retrieval",
+        "found": "yes",
+        "postings": 40,
+        "bst_search_us": 1.37,
+        "btree_search_us": 6.31,
+        "bst_retrieval_us": 7.72,
+        "btree_retrieval_us": 9.39,
+        "bst_comparisons": 12,
+        "btree_comparisons": 25
+      },
+      {
+        "query": "indexing",
+        "found": "yes",
+        "postings": 22,
+        "bst_search_us": 1.5,
+        "btree_search_us": 3.6,
+        "bst_retrieval_us": 6.41,
+        "btree_retrieval_us": 6.77,
+        "bst_comparisons": 13,
+        "btree_comparisons": 17
+      },
+      {
+        "query": "stemming",
+        "found": "yes",
+        "postings": 16,
+        "bst_search_us": 1.43,
+        "btree_search_us": 4.36,
+        "bst_retrieval_us": 3.57,
+        "btree_retrieval_us": 6.38,
+        "bst_comparisons": 12,
+        "btree_comparisons": 23
+      }
+    ],
+    "bst_height": 14,
+    "btree_height": 5,
+    "terms": 12108,
+    "minimum_degree": 8,
+    "repeats": 300,
+    "mean_bst_search": 1.56,
+    "mean_btree_search": 4.39,
+    "mean_bst_retrieval": 2.83,
+    "mean_btree_retrieval": 5.44,
+    "mean_bst_comparisons": 13.0,
+    "mean_btree_comparisons": 23.06,
+    "faster": "binary search tree",
+    "reason": "On wall-clock search time, the binary search tree was faster (1.56 \u00b5s for the binary search tree, 4.39 \u00b5s for the B-tree, averaged over 18 queries and 300 repetitions). Retrieval, which also reads the posting list, averaged 2.83 \u00b5s and 5.44 \u00b5s. Key comparisons averaged 13.0 for the binary search tree (height 14) and 23.1 for the B-tree (height 5, minimum degree 8) over 12108 dictionary terms. The B-tree is shallower, but each of its nodes is scanned linearly, so it does not automatically use fewer comparisons. A B-tree pays off when a node is one disk page and the alternative is another random read. This timing test keeps both trees in memory, so that disk saving is not included."
+  }
+}
