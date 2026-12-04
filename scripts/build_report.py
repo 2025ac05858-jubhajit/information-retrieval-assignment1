@@ -26,6 +26,8 @@ PDF_PATH = OUT_DIR / "IR_Assignment1_Report.pdf"
 
 # Paste the demo recording URL here and regenerate the PDF.
 VIDEO_URL = "https://drive.google.com/file/d/13d7xDmTtgYREMO4OAhnXY_JjFBackIhm/view?usp=sharing"
+GITHUB_URL = "https://github.com/2025ac05858-jubhajit/information-retrieval-assignment1.git"
+GROUP_NUMBER = "31"
 
 # Wall-clock figures from the local Streamlit session in Figure 6.
 # Comparisons and tree shape match that session; microseconds move slightly
@@ -61,6 +63,11 @@ def source_rows() -> list[tuple[str, str, str]]:
 
 
 class Report(FPDF):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.toc_entries: list[tuple[str, int, int]] = []
+        self.record_toc = False
+
     def multi_cell(self, w, h=None, text="", **kwargs):
         if w == 0:
             kwargs.setdefault("new_x", "LMARGIN")
@@ -92,6 +99,8 @@ class Report(FPDF):
         self.set_text_color(20, 20, 20)
 
     def h1(self, text: str) -> None:
+        if self.record_toc:
+            self.toc_entries.append((text, 1, self.page_no()))
         self.set_x(self.l_margin)
         self.ln(2)
         self.set_font("Body", "B", 15)
@@ -105,6 +114,8 @@ class Report(FPDF):
         self.set_text_color(20, 20, 20)
 
     def h2(self, text: str) -> None:
+        if self.record_toc:
+            self.toc_entries.append((text, 2, self.page_no()))
         self.ln(1)
         self.set_font("Body", "B", 12)
         self.set_text_color(18, 42, 74)
@@ -196,33 +207,18 @@ class Report(FPDF):
         self.set_text_color(20, 20, 20)
 
 
-def build() -> None:
-    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
-    shots = [
-        ("01-documents.png", "Figure 1. Local execution, Documents tab, after loading the included 50 documents."),
-        ("02-preprocessing.png", "Figure 2. Text preprocessing stages and the inverted index. The right-hand hyphen-split column is cropped in the capture; the full counts are in Table 2."),
-        ("03-search.png", "Figure 3. Ranked search for the query “information retrieval”. Scores and snippets continue off the right edge; 47 documents were returned."),
-        ("04-stemming.png", "Figure 4. Porter stemming beside WordNet lemmatization. Mean F1 is 0.912 for stemming and 0.864 for lemmatization. The full per-query table is Table 3."),
-        ("05-phrase.png", "Figure 5. Biword and positional phrase search. The worked false positive is “new york university”. The real query “inverted index” returns the same 6 documents from both indexes."),
-        ("06-trees.png", "Figure 6. Binary search tree and B-tree timing on 12,108 dictionary terms. Mean search time is 1.71 µs for the BST and 4.57 µs for the B-tree."),
-        ("07-tolerant.png", "Figure 7. Tolerant retrieval: 6 of 6 planted misspellings corrected, with wildcard grams and Soundex code R361."),
-        ("08-inferences.png", "Figure 8. Inferences written by the running application from the measurements above."),
-    ]
-    local_shots = []
-    for name, caption in shots:
-        source = SHOTS / name
-        target = IMAGE_DIR / name
-        shutil.copyfile(source, target)
-        local_shots.append((target, caption))
-
+def setup_pdf() -> Report:
     pdf = Report(format="A4", unit="mm")
     pdf.set_auto_page_break(auto=True, margin=16)
     pdf.set_margins(16, 18, 16)
     pdf.add_font("Body", "", r"C:\Windows\Fonts\arial.ttf")
     pdf.add_font("Body", "B", r"C:\Windows\Fonts\arialbd.ttf")
     pdf.add_font("Body", "I", r"C:\Windows\Fonts\ariali.ttf")
-    pdf.add_page()
+    return pdf
 
+
+def write_cover(pdf: Report) -> None:
+    pdf.add_page()
     pdf.set_font("Body", "B", 20)
     pdf.set_text_color(18, 42, 74)
     pdf.multi_cell(0, 9, "Information Retrieval System")
@@ -232,8 +228,7 @@ def build() -> None:
     pdf.ln(2)
     pdf.set_font("Body", "", 11)
     pdf.multi_cell(0, 6, "Course: AIMLCZG537 / DSECLZG537")
-    pdf.multi_cell(0, 6, "Name: Jubhajit Deb")
-    pdf.multi_cell(0, 6, "ID: 2025ac05858")
+    pdf.multi_cell(0, 6, f"Group number: {GROUP_NUMBER}")
     pdf.multi_cell(0, 6, "Date: 30 November 2026")
     pdf.ln(2)
     pdf.body(
@@ -242,20 +237,135 @@ def build() -> None:
         "The application was started with streamlit run app.py and opened at "
         "http://localhost:8501. Every screenshot below is from that session."
     )
+    pdf.add_page()
 
+
+def estimate_toc_pages(entry_count: int) -> int:
+    return max(1, (entry_count + 33) // 34)
+
+
+def write_table_of_contents(
+    pdf: Report, entries: list[tuple[str, int, int]], page_shift: int
+) -> int:
+    toc_start = pdf.page_no()
+    pdf.set_x(pdf.l_margin)
+    pdf.set_font("Body", "B", 15)
+    pdf.set_text_color(18, 42, 74)
+    pdf.multi_cell(0, 8, "Table of contents")
+    pdf.ln(3)
+    line_h = 6.0
+    for title, level, page in entries:
+        pdf.ensure(line_h + 1)
+        indent = 0 if level == 1 else 7
+        pdf.set_x(pdf.l_margin + indent)
+        pdf.set_font("Body", "B" if level == 1 else "", 10 if level == 1 else 9)
+        label = title if len(title) <= 70 else title[:67] + "..."
+        pdf.cell(pdf.epw - indent - 14, line_h, label)
+        pdf.set_font("Body", "", 10)
+        pdf.cell(14, line_h, str(page + page_shift), align="R")
+        pdf.ln(line_h)
+    pdf.set_text_color(20, 20, 20)
+    return pdf.page_no() - toc_start + 1
+
+
+def write_github_section(pdf: Report) -> None:
+    pdf.h1("3. Project repository")
+    pdf.body("The complete project, including the dataset, Streamlit application, and report assets, is on GitHub.")
+    pdf.set_fill_color(240, 248, 255)
+    pdf.set_draw_color(160, 190, 230)
+    pdf.set_font("Body", "B", 11)
+    pdf.cell(0, 8, "GitHub repository", border=1, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Body", "", 9.5)
+    pdf.set_text_color(20, 70, 140)
+    link_top = pdf.get_y()
+    pdf.multi_cell(0, 6, GITHUB_URL, border=1, fill=True, link=GITHUB_URL)
+    pdf.link(pdf.l_margin, link_top, pdf.epw, pdf.get_y() - link_top, GITHUB_URL)
+    pdf.set_text_color(20, 20, 20)
+    pdf.ln(3)
+
+
+def write_app_source(pdf: Report) -> None:
+    pdf.h1("8. Application source code (app.py)")
+    pdf.body(
+        "The Streamlit front end below is the entry point for the assignment workflow. "
+        "It calls the ir package for indexing, experiments, trees, and tolerant retrieval."
+    )
+    source = (ROOT / "app.py").read_text(encoding="utf-8")
+    pdf.set_font("Courier", "", 6.5)
+    pdf.set_text_color(25, 25, 25)
+    for line_no, line in enumerate(source.splitlines(), start=1):
+        pdf.ensure(3.5)
+        safe = line.replace("\t", "    ").encode("latin-1", "replace").decode("latin-1")
+        text = f"{line_no:4d} | {safe}"
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(0, 3.2, text)
+    pdf.ln(2)
+    pdf.set_text_color(20, 20, 20)
+
+
+def build() -> None:
+    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    shots = {
+        "00-sidebar.png": "Figure 1. Sidebar options and document loading. Lowercasing and stop-word removal are on, hyphens are split, stemming is selectable, the Load the included 50 documents button is visible, and files can be uploaded.",
+        "01-documents.png": "Figure 2. Documents tab after loading the included collection, with the sidebar still open.",
+        "02-preprocessing.png": "Figure 3. Preprocessing tab: hyphen keep/split/join for next-generation, with tokenization and lowercasing.",
+        "02b-stages-lemma.png": "Figure 4. Hyphen-split tokens, Porter stemming, and WordNet lemmatization on the same document.",
+        "02c-inverted-index.png": "Figure 5. Inverted index entries for retrieval: document, term frequency, and token positions, plus the first dictionary terms.",
+        "03-search.png": "Figure 6. Ranked search for information retrieval. Ranked vs Boolean AND, processed tokens, and 47 matches.",
+        "04-stemming.png": "Figure 7. Porter stem beside WordNet lemma for the same surface words.",
+        "05-phrase.png": "Figure 8. Worked biword false positive: new york university. Biword hits both example documents; the positional index hits only the true phrase.",
+        "05b-positional.png": "Figure 9. Biword postings for inverted index (6 documents) and the positional index (term to document positions).",
+        "06-trees.png": "Figure 10. Search time and retrieval time per query (microseconds) for the binary search tree and the B-tree, with key comparisons below.",
+        "07-tolerant.png": "Figure 11. Tolerant retrieval: 6 of 6 planted misspellings corrected, with Soundex codes.",
+        "08-inferences.png": "Figure 12. Inferences written by the running application from the measurements above.",
+    }
+    local_shots = {}
+    for name, caption in shots.items():
+        source = SHOTS / name
+        target = IMAGE_DIR / name
+        shutil.copyfile(source, target)
+        local_shots[name] = (target, caption)
+
+    pdf_probe = setup_pdf()
+    write_cover(pdf_probe)
+    # Page 2 is reserved for the table of contents in the final PDF.
+    pdf_probe.add_page()
+    pdf_probe.record_toc = True
+    render_main(pdf_probe, local_shots)
+    write_app_source(pdf_probe)
+    toc_entries = pdf_probe.toc_entries
+
+    pdf = setup_pdf()
+    write_cover(pdf)
+    write_table_of_contents(pdf, toc_entries, page_shift=0)
+    pdf.add_page()
+    render_main(pdf, local_shots)
+    write_app_source(pdf)
+
+    root_copy = ROOT / "IR_Assignment1_Report.pdf"
+    pdf.output(str(PDF_PATH))
+    shutil.copyfile(PDF_PATH, root_copy)
+    rows = source_rows()
+    print(f"Wrote {PDF_PATH}")
+    print(f"Wrote {root_copy}")
+    print(f"Sources listed: {len(rows)}")
+    print(f"Table of contents entries: {len(toc_entries)}")
+
+
+def render_main(pdf: Report, local_shots: list[tuple[Path, str]]) -> None:
     pdf.h1("1. Rubric checklist")
     pdf.body(
         "Each implemented component is ticked below. The seven items total 9 marks. "
         "The evidence for each tick is the screenshot and the measurement section named in the last column."
     )
     evidence = [
-        "Section 4, Figure 1; Section 5.7, Figure 3",
-        "Section 5.1, Figure 2, Table 2",
-        "Section 5.2, Figure 4, Table 3",
-        "Section 5.3, Figure 5, Table 4",
-        "Section 5.4, Figure 6, Table 5",
-        "Section 5.5, Figure 7, Table 6",
-        "Section 5.6, Figure 8",
+        "Sec. 5, Figs 1-2, 6",
+        "Sec. 6.1, Figs 3-5, Table 2",
+        "Sec. 6.2, Fig. 7, Table 3",
+        "Sec. 6.3, Figs 8-9, Table 4",
+        "Sec. 6.4, Fig. 10, Table 5",
+        "Sec. 6.5, Fig. 11, Table 6",
+        "Sec. 6.6, Fig. 12, Table 5",
     ]
     pdf.table(
         ["Done", "Component", "Marks", "Where it is shown"],
@@ -292,7 +402,9 @@ def build() -> None:
     pdf.set_text_color(20, 20, 20)
     pdf.ln(3)
 
-    pdf.h1("3. README")
+    write_github_section(pdf)
+
+    pdf.h1("4. README")
     pdf.body("The project README is reproduced here in full.")
     for raw in README.splitlines():
         if raw.strip().startswith("```"):
@@ -309,16 +421,16 @@ def build() -> None:
         elif line.strip():
             pdf.body(line)
 
-    pdf.h1("4. Local execution")
+    pdf.h1("5. Local execution")
     pdf.body(
-        "The application was run locally. The sidebar command Load the included 50 documents "
-        "loaded the collection, and the eight tabs then ran on that same collection. "
-        "Figure 1 is the Documents tab. Figure 3 is a ranked search. "
-        "Figures 2 and 4 to 8 sit with the measurements they illustrate."
+        "The application was run locally. The sidebar holds lowercase, stop-word, hyphen, "
+        "and stemming or lemmatization choices, the Load the included 50 documents button, "
+        "and a file uploader. After load, the eight tabs ran on that same collection."
     )
-    pdf.figure(local_shots[0][0], local_shots[0][1])
+    pdf.figure(*local_shots["00-sidebar.png"])
+    pdf.figure(*local_shots["01-documents.png"])
 
-    pdf.h1("5. Experimental evidence")
+    pdf.h1("6. Experimental evidence")
     pdf.body(
         "A document is treated as relevant for a query when its raw text contains any listed "
         "inflection of that query as a whole word. Precision, recall, and F1 are computed on "
@@ -328,12 +440,12 @@ def build() -> None:
         "Phrase indexes keep stop words so that neighbouring words stay in order."
     )
 
-    pdf.h2("5.1 Text preprocessing")
+    pdf.h2("6.1 Text preprocessing")
     prep = RESULTS["prep"]
     pdf.body(prep["reason"])
     hyphen = prep["hyphen"]
     pdf.body(
-        "Figure 2 shows the hyphen example from the file selected in that tab, "
+        "Figure 3 shows the hyphen example from the file selected in that tab, "
         "information_retrieval.csv: next-generation stays intact, splits into next generation, "
         "or joins into nextgeneration. Across the collection, full-text is the clearer example. "
         f"It occurs in {hyphen['documents']} documents, including {hyphen['document']}. "
@@ -357,9 +469,17 @@ def build() -> None:
         "Stop-word removal cuts the token count from 124,488 to 83,896 and leaves mean F1 at 0.625, "
         "because these queries are content words."
     )
-    pdf.figure(local_shots[1][0], local_shots[1][1])
+    pdf.figure(*local_shots["02-preprocessing.png"])
+    pdf.figure(*local_shots["02b-stages-lemma.png"])
+    pdf.body(
+        "The inverted index maps each term to the documents that contain it and the token "
+        "positions in those documents. Figure 5 looks up retrieval: it occurs in 40 documents, "
+        "with term frequency and positions listed for each hit (information_retrieval.txt has "
+        "frequency 96 at positions including 1, 9, 25)."
+    )
+    pdf.figure(*local_shots["02c-inverted-index.png"])
 
-    pdf.h2("5.2 Stemming and lemmatization")
+    pdf.h2("6.2 Stemming and lemmatization")
     stem = RESULTS["stem"]
     pdf.body(stem["reason"])
     pdf.table(
@@ -403,16 +523,16 @@ def build() -> None:
         "apart from the verb retrieve, which keeps precision higher and misses some relevant documents. "
         "The stemmer is also rougher: indices becomes indic, while the lemmatizer maps indices to index."
     )
-    pdf.figure(local_shots[3][0], local_shots[3][1])
+    pdf.figure(*local_shots["04-stemming.png"])
 
-    pdf.h2("5.3 Phrase query: biword index and positional index")
+    pdf.h2("6.3 Phrase query: biword index and positional index")
     pdf.body(
         "Phrase tokens are lowercased and hyphens are split. Stop words stay in the phrase. "
         "A biword query of three or more words is an AND of overlapping pairs, and those pairs "
         "can come from different sentences. A positional query requires the words to occupy successive positions."
     )
     pdf.body(
-        "Worked false positive, shown in Figure 5. The query is “new york university”. "
+        "Worked false positive, shown in Figure 8. The query is “new york university”. "
         "One document is the token list [new, york, is, big, york, university, is, old]. "
         "It contains the adjacent pairs “new york” and “york university”, so the biword index returns it. "
         "The positional index rejects it because the three words are not contiguous. "
@@ -426,7 +546,7 @@ def build() -> None:
         "A two-word query does not expose the biword gap, because one biword is already an adjacent pair."
     )
     pdf.body(
-        "Figure 8 shows a three-word false positive from this local session: "
+        "Figure 12 records a three-word false positive from this local session: "
         "“methodologies users interface” in information_retrieval.csv. The biword index returns that file "
         "because the pairs sit at positions 483 and 429. Those positions are not successive, so the "
         "positional index rejects the exact phrase. A separate run of the same finder recorded the further cases in Table 4."
@@ -456,9 +576,17 @@ def build() -> None:
         "The positional index is the more accurate exact-phrase method. The biword index is smaller to consult "
         "and is exact for two-word phrases, and it admits false positives once a query has three or more words."
     )
-    pdf.figure(local_shots[4][0], local_shots[4][1])
+    pdf.figure(*local_shots["05-phrase.png"])
+    pdf.body(
+        "Figure 9 is the index representation for the collection query inverted index. "
+        "The biword posting is the pair inverted index in 6 documents. The positional index "
+        "lists token positions: inverted appears in search_engine_indexing.docx at "
+        "[410, 610, 795, 896, 903, 929, 974, 1094], and similarly in other files. "
+        "Both methods return the same 6 documents for this two-word query."
+    )
+    pdf.figure(*local_shots["05b-positional.png"])
 
-    pdf.h2("5.4 Binary search tree and B-tree")
+    pdf.h2("6.4 Binary search tree and B-tree")
     trees = RESULTS["trees"]
     pdf.body(
         f"Both trees store the same {trees['terms']:,} dictionary terms. "
@@ -468,7 +596,7 @@ def build() -> None:
         "Search time is the key lookup. Retrieval time is the lookup plus walking the posting list."
     )
     pdf.body(
-        f"In the local session shown in Figure 6, mean search time is {TREE_SCREEN['bst_search']:.2f} µs "
+        f"In the local session shown in Figure 10, mean search time is {TREE_SCREEN['bst_search']:.2f} µs "
         f"for the binary search tree and {TREE_SCREEN['btree_search']:.2f} µs for the B-tree. "
         f"Mean retrieval time is {TREE_SCREEN['bst_retrieval']:.2f} µs and {TREE_SCREEN['btree_retrieval']:.2f} µs. "
         f"Mean key comparisons are {TREE_SCREEN['bst_comparisons']:.1f} and {TREE_SCREEN['btree_comparisons']:.1f}. "
@@ -478,8 +606,32 @@ def build() -> None:
         "The B-tree is shallower, and each of its nodes is scanned linearly, so a shorter height does not "
         "by itself produce fewer comparisons. A B-tree pays off when a node is one disk page. "
         "This test keeps both trees in memory, so that disk saving is outside the measurement. "
-        "Table 5 lists the comparison counts, which do not depend on the clock."
+        "Table 5a is search time and retrieval time per query. Table 5b is key comparisons."
     )
+    pdf.table(
+        ["Query", "Found", "Docs", "BST search", "B-tree search", "BST retr.", "B-tree retr."],
+        [
+            [
+                row["query"],
+                row["found"],
+                str(row["postings"]),
+                f"{row['bst_search_us']:.2f}",
+                f"{row['btree_search_us']:.2f}",
+                f"{row['bst_retrieval_us']:.2f}",
+                f"{row['btree_retrieval_us']:.2f}",
+            ]
+            for row in trees["rows"]
+        ],
+        [28, 16, 16, 28, 32, 28, 30],
+    )
+    pdf.set_font("Body", "I", 9)
+    pdf.multi_cell(
+        0,
+        4.5,
+        "Table 5a. Search time and retrieval time per query, in microseconds (mean of 300 runs). "
+        "These are the same columns shown in Figure 10.",
+    )
+    pdf.ln(2)
     pdf.table(
         ["Query", "Found", "Postings", "BST comparisons", "B-tree comparisons"],
         [
@@ -495,11 +647,11 @@ def build() -> None:
         [34, 24, 28, 46, 46],
     )
     pdf.set_font("Body", "I", 9)
-    pdf.multi_cell(0, 4.5, "Table 5. Key comparisons for the 18 timed queries.")
+    pdf.multi_cell(0, 4.5, "Table 5b. Key comparisons for the 18 timed queries.")
     pdf.ln(2)
-    pdf.figure(local_shots[5][0], local_shots[5][1])
+    pdf.figure(*local_shots["06-trees.png"])
 
-    pdf.h2("5.5 Tolerant retrieval")
+    pdf.h2("6.5 Tolerant retrieval")
     tolerant = RESULTS["tolerant"]
     pdf.body(
         f"Edit distance, limited to distance 2 and filtered by a 2-gram index, corrected "
@@ -554,9 +706,9 @@ def build() -> None:
         "informaton shares I516 with information, and the same code group contains words such as impair and imperfect. "
         "The interactive query “retrievel informaton” is corrected to “retrieval information”."
     )
-    pdf.figure(local_shots[6][0], local_shots[6][1])
+    pdf.figure(*local_shots["07-tolerant.png"])
 
-    pdf.h2("5.6 Inferences")
+    pdf.h2("6.6 Inferences")
     pdf.body(
         "Which preprocessing technique improved retrieval quality? "
         "Plus Porter stemming, with mean F1 0.912. The gain comes from stemming. "
@@ -596,17 +748,17 @@ def build() -> None:
         "and the B-tree on disk and time the I/O. Add a proximity operator for phrases that are close "
         "but not adjacent. Rank spelling suggestions with query-log frequencies."
     )
-    pdf.figure(local_shots[7][0], local_shots[7][1])
-    pdf.h2("5.7 Search on the loaded collection")
+    pdf.figure(*local_shots["08-inferences.png"])
+    pdf.h2("6.7 Search on the loaded collection")
     pdf.body(
-        "Figure 3 is the Search tab from the same local session. The query “information retrieval” "
+        "Figure 6 is the Search tab from the same local session. The query “information retrieval” "
         "is preprocessed to the tokens information and retrieval. Ranked term-frequency search returns "
         "47 documents. The top of the list includes information_retrieval.txt, information_retrieval.csv, "
         "and several of the downloaded arXiv papers and Wikipedia articles."
     )
-    pdf.figure(local_shots[2][0], local_shots[2][1])
+    pdf.figure(*local_shots["03-search.png"])
 
-    pdf.h1("6. Downloaded file URLs")
+    pdf.h1("7. Downloaded file URLs")
     pdf.body(
         "All 50 files were built by scripts/build_dataset.py. Wikipedia text is from the English Wikipedia "
         "and is available under the Creative Commons Attribution-ShareAlike 4.0 licence "
@@ -628,10 +780,6 @@ def build() -> None:
         pdf.multi_cell(0, 4.4, url, link=url)
         pdf.set_text_color(20, 20, 20)
         pdf.ln(1.2)
-
-    pdf.output(str(PDF_PATH))
-    print(f"Wrote {PDF_PATH}")
-    print(f"Sources listed: {len(rows)}")
 
 
 if __name__ == "__main__":

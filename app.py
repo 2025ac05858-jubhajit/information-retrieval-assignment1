@@ -205,12 +205,12 @@ def show_preprocessing(documents: list[Document], rows: tuple, options: PrepOpti
             f"Join → `{''.join(apply_hyphen([token], 'join'))}`."
         )
     stages = preprocessing_stages(selected.text)
-    columns = st.columns(3)
+    columns = st.columns(2)
     for index, (label, tokens) in enumerate(stages):
-        with columns[index % 3]:
+        with columns[index % 2]:
             st.markdown(f"**{label}**")
             st.caption(f"{len(tokens)} tokens")
-            st.write(", ".join(tokens[:24]) + (" ..." if len(tokens) > 24 else ""))
+            st.write(", ".join(tokens[:20]) + (" ..." if len(tokens) > 20 else ""))
     index = cached_index(
         rows, options.lowercase, options.stopwords, options.hyphen, options.normalize
     )
@@ -225,6 +225,7 @@ def show_preprocessing(documents: list[Document], rows: tuple, options: PrepOpti
     postings = index.postings.get(processed, {})
     if processed and postings:
         st.write(f"`{processed}` occurs in {len(postings)} documents.")
+        st.markdown("**Inverted index entries (document, term frequency, positions)**")
         st.dataframe(
             [
                 {
@@ -349,32 +350,30 @@ def show_phrase(documents: list[Document], rows: tuple) -> None:
     biword_docs = biword_hits(biword, terms)
     positional = positional_hits(tokens_by_doc, terms)
     false_docs = sorted(biword_docs - set(positional))
-    left, right = st.columns(2)
-    with left:
-        st.markdown("**Biword postings for this query**")
-        for left_term, right_term in zip(terms, terms[1:]):
-            posting = sorted(biword.get((left_term, right_term), set()))
-            st.write(
-                f"`{left_term} {right_term}` → {len(posting)} documents. "
-                + ", ".join(names[doc_id] for doc_id in posting[:6])
+    st.markdown("**Biword postings for this query**")
+    for left_term, right_term in zip(terms, terms[1:]):
+        posting = sorted(biword.get((left_term, right_term), set()))
+        st.write(
+            f"`{left_term} {right_term}` → {len(posting)} documents. "
+            + ", ".join(names[doc_id] for doc_id in posting[:8])
+        )
+    st.markdown("**Positional index for the query terms**")
+    st.caption("Each term maps to documents and the token positions inside those documents.")
+    for term in terms:
+        located = []
+        for doc_id, tokens in tokens_by_doc.items():
+            positions = [index for index, token in enumerate(tokens) if token == term]
+            if positions:
+                located.append((names[doc_id], positions[:8]))
+            if len(located) >= 5:
+                break
+        if located:
+            preview = "; ".join(
+                f"{name} @ {positions}" for name, positions in located
             )
-    with right:
-        st.markdown("**Positional postings for the query terms**")
-        for term in terms:
-            located = []
-            for doc_id, tokens in tokens_by_doc.items():
-                positions = [index for index, token in enumerate(tokens) if token == term]
-                if positions:
-                    located.append((names[doc_id], positions[:8]))
-                if len(located) >= 4:
-                    break
-            if located:
-                preview = "; ".join(
-                    f"{name} @ {positions}" for name, positions in located
-                )
-                st.write(f"`{term}`: {preview}")
-            else:
-                st.write(f"`{term}`: not in the collection")
+            st.write(f"`{term}`: {preview}")
+        else:
+            st.write(f"`{term}`: not in the collection")
     st.write(f"Biword result: {len(biword_docs)} documents. Positional result: {len(positional)} documents.")
     texts = {document.doc_id: document.text for document in documents}
     rows_out = []
@@ -462,7 +461,36 @@ def show_trees(rows: tuple) -> None:
     two.metric("BST height", result["bst_height"])
     three.metric("B-tree height", result["btree_height"])
     four.metric("Faster search", result["faster"])
-    st.dataframe(result["rows"], width="stretch", hide_index=True)
+    st.markdown("**Search time and retrieval time per query (microseconds, mean of 300 runs)**")
+    st.dataframe(
+        [
+            {
+                "query": row["query"],
+                "found": row["found"],
+                "postings": row["postings"],
+                "BST search µs": row["bst_search_us"],
+                "B-tree search µs": row["btree_search_us"],
+                "BST retrieval µs": row["bst_retrieval_us"],
+                "B-tree retrieval µs": row["btree_retrieval_us"],
+            }
+            for row in result["rows"]
+        ],
+        width="stretch",
+        hide_index=True,
+    )
+    st.markdown("**Key comparisons per query**")
+    st.dataframe(
+        [
+            {
+                "query": row["query"],
+                "BST comparisons": row["bst_comparisons"],
+                "B-tree comparisons": row["btree_comparisons"],
+            }
+            for row in result["rows"]
+        ],
+        width="stretch",
+        hide_index=True,
+    )
     st.write(
         f"Mean search: BST {result['mean_bst_search']:.2f} µs, "
         f"B-tree {result['mean_btree_search']:.2f} µs. "
