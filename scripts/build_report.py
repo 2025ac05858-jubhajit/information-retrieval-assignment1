@@ -22,7 +22,7 @@ RESULTS = json.loads((ROOT / "report" / "results.json").read_text(encoding="utf-
 SHOTS = Path(r"c:\Users\Asus\AppData\Roaming\Cursor\browser-screenshots")
 OUT_DIR = ROOT / "report"
 IMAGE_DIR = OUT_DIR / "screenshots"
-PDF_PATH = OUT_DIR / "IR_Assignment1_Report.pdf"
+PDF_PATH = OUT_DIR / "IR_Group31_Assignment1_Report.pdf"
 
 # Paste the demo recording URL here and regenerate the PDF.
 VIDEO_URL = "https://drive.google.com/file/d/13d7xDmTtgYREMO4OAhnXY_JjFBackIhm/view?usp=sharing"
@@ -342,7 +342,7 @@ def build() -> None:
     render_main(pdf, local_shots)
     write_app_source(pdf)
 
-    root_copy = ROOT / "IR_Assignment1_Report.pdf"
+    root_copy = ROOT / "IR_Group31_Assignment1_Report.pdf"
     pdf.output(str(PDF_PATH))
     shutil.copyfile(PDF_PATH, root_copy)
     rows = source_rows()
